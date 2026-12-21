@@ -167,6 +167,10 @@ public class UITheme {
     }
 
     public static void fadeIn(JFrame frame) {
+        if (!frame.isUndecorated()) {
+            frame.setVisible(true);
+            return;
+        }
         try {
             frame.setOpacity(0f);
             frame.setVisible(true);
