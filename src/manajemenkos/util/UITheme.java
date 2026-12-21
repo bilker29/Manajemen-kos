@@ -21,15 +21,15 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
 
 public class UITheme {
-    public static final Color BG_LIGHT = new Color(240, 249, 255);
+    public static final Color BG_LIGHT = new Color(240, 253, 250);
     public static final Color CARD_BG = Color.WHITE;
-    public static final Color PRIMARY = new Color(14, 165, 233);
-    public static final Color PRIMARY_HOVER = new Color(2, 132, 199);
-    public static final Color SECONDARY_BG = new Color(224, 242, 254);
-    public static final Color SECONDARY_HOVER = new Color(186, 230, 253);
+    public static final Color PRIMARY = new Color(20, 184, 166);
+    public static final Color PRIMARY_HOVER = new Color(13, 148, 136);
+    public static final Color SECONDARY_BG = new Color(204, 251, 241);
+    public static final Color SECONDARY_HOVER = new Color(153, 246, 228);
     public static final Color TEXT_DARK = new Color(15, 23, 42);
     public static final Color TEXT_MUTED = new Color(100, 116, 139);
-    public static final Color BORDER_COLOR = new Color(186, 230, 253);
+    public static final Color BORDER_COLOR = new Color(153, 246, 228);
 
     public static final Font FONT_TITLE = new Font("Segoe UI", Font.BOLD, 20);
     public static final Font FONT_SUBTITLE = new Font("Segoe UI", Font.PLAIN, 13);
