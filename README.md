@@ -73,7 +73,7 @@ flowchart LR
 | **IDE** | `[Akan diisi]` |
 | **Environment** | Laragon `[Akan diisi]` |
 | **Basis Data** | MySQL `[Akan diisi]` |
-| **Driver JDBC** | MySQL Connector/J `[Akan diisi]` |
+| **Driver JDBC** | MySQL Connector/J `8.4.0` (`lib/mysql-connector-j-8.4.0.jar`) |
 
 ---
 
