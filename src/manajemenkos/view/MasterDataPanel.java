@@ -3,6 +3,7 @@ package manajemenkos.view;
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.util.List;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -23,6 +24,7 @@ import manajemenkos.dao.impl.TipeKamarDAOImpl;
 import manajemenkos.model.Kamar;
 import manajemenkos.model.Penghuni;
 import manajemenkos.model.TipeKamar;
+import manajemenkos.util.UITheme;
 
 public class MasterDataPanel extends JPanel {
     private final TipeKamarDAO tipeDAO = new TipeKamarDAOImpl();
@@ -37,7 +39,10 @@ public class MasterDataPanel extends JPanel {
 
     public MasterDataPanel() {
         setLayout(new BorderLayout());
+        setBackground(UITheme.BG_LIGHT);
         JTabbedPane tabs = new JTabbedPane();
+        tabs.setFont(UITheme.FONT_BOLD);
+        tabs.setBackground(UITheme.BG_LIGHT);
         tabs.addTab("Tipe Kamar", createTipeKamarPanel());
         tabs.addTab("Kamar", createKamarPanel());
         tabs.addTab("Penghuni", createPenghuniPanel());
@@ -45,17 +50,40 @@ public class MasterDataPanel extends JPanel {
         muatSemuaData();
     }
 
+    private JPanel createCardForm(int rows) {
+        JPanel form = new JPanel(new GridLayout(rows, 2, 10, 10));
+        form.setBackground(UITheme.CARD_BG);
+        form.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(UITheme.BORDER_COLOR, 1),
+            BorderFactory.createEmptyBorder(16, 18, 16, 18)
+        ));
+        return form;
+    }
+
+    private JLabel createLabel(String text) {
+        JLabel lbl = new JLabel(text);
+        lbl.setFont(UITheme.FONT_BOLD);
+        lbl.setForeground(UITheme.TEXT_DARK);
+        return lbl;
+    }
+
     private JPanel createTipeKamarPanel() {
-        JPanel panel = new JPanel(new BorderLayout(8, 8));
-        JPanel form = new JPanel(new GridLayout(4, 2, 6, 6));
+        JPanel panel = new JPanel(new BorderLayout(12, 12));
+        panel.setBackground(UITheme.BG_LIGHT);
+        panel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+        JPanel form = createCardForm(4);
         JTextField txtNama = new JTextField();
         JTextField txtHarga = new JTextField();
         JTextField txtFasilitas = new JTextField();
-        JButton btnSimpan = new JButton("Tambah Tipe");
+        UITheme.styleTextField(txtNama);
+        UITheme.styleTextField(txtHarga);
+        UITheme.styleTextField(txtFasilitas);
+        JButton btnSimpan = UITheme.createPrimaryButton("Tambah Tipe");
 
-        form.add(new JLabel("Nama Tipe:")); form.add(txtNama);
-        form.add(new JLabel("Harga Bulanan:")); form.add(txtHarga);
-        form.add(new JLabel("Fasilitas:")); form.add(txtFasilitas);
+        form.add(createLabel("Nama Tipe:")); form.add(txtNama);
+        form.add(createLabel("Harga Bulanan:")); form.add(txtHarga);
+        form.add(createLabel("Fasilitas:")); form.add(txtFasilitas);
         form.add(new JLabel()); form.add(btnSimpan);
 
         btnSimpan.addActionListener(e -> {
@@ -93,21 +121,32 @@ public class MasterDataPanel extends JPanel {
             }.execute();
         });
 
+        JTable table = new JTable(modelTipe);
+        UITheme.styleTable(table);
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setBorder(BorderFactory.createLineBorder(UITheme.BORDER_COLOR, 1));
+
         panel.add(form, BorderLayout.NORTH);
-        panel.add(new JScrollPane(new JTable(modelTipe)), BorderLayout.CENTER);
+        panel.add(scroll, BorderLayout.CENTER);
         return panel;
     }
 
     private JPanel createKamarPanel() {
-        JPanel panel = new JPanel(new BorderLayout(8, 8));
-        JPanel form = new JPanel(new GridLayout(4, 2, 6, 6));
+        JPanel panel = new JPanel(new BorderLayout(12, 12));
+        panel.setBackground(UITheme.BG_LIGHT);
+        panel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+        JPanel form = createCardForm(4);
         JTextField txtNomor = new JTextField();
         JTextField txtLantai = new JTextField("1");
-        JButton btnSimpan = new JButton("Tambah Kamar");
+        UITheme.styleTextField(txtNomor);
+        UITheme.styleTextField(txtLantai);
+        UITheme.styleComboBox(cbTipeKamar);
+        JButton btnSimpan = UITheme.createPrimaryButton("Tambah Kamar");
 
-        form.add(new JLabel("Nomor Kamar:")); form.add(txtNomor);
-        form.add(new JLabel("Tipe Kamar:")); form.add(cbTipeKamar);
-        form.add(new JLabel("Lantai:")); form.add(txtLantai);
+        form.add(createLabel("Nomor Kamar:")); form.add(txtNomor);
+        form.add(createLabel("Tipe Kamar:")); form.add(cbTipeKamar);
+        form.add(createLabel("Lantai:")); form.add(txtLantai);
         form.add(new JLabel()); form.add(btnSimpan);
 
         btnSimpan.addActionListener(e -> {
@@ -145,24 +184,36 @@ public class MasterDataPanel extends JPanel {
             }.execute();
         });
 
+        JTable table = new JTable(modelKamar);
+        UITheme.styleTable(table);
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setBorder(BorderFactory.createLineBorder(UITheme.BORDER_COLOR, 1));
+
         panel.add(form, BorderLayout.NORTH);
-        panel.add(new JScrollPane(new JTable(modelKamar)), BorderLayout.CENTER);
+        panel.add(scroll, BorderLayout.CENTER);
         return panel;
     }
 
     private JPanel createPenghuniPanel() {
-        JPanel panel = new JPanel(new BorderLayout(8, 8));
-        JPanel form = new JPanel(new GridLayout(5, 2, 6, 6));
+        JPanel panel = new JPanel(new BorderLayout(12, 12));
+        panel.setBackground(UITheme.BG_LIGHT);
+        panel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+        JPanel form = createCardForm(5);
         JTextField txtNik = new JTextField();
         JTextField txtNama = new JTextField();
         JTextField txtHp = new JTextField();
         JTextField txtAlamat = new JTextField();
-        JButton btnSimpan = new JButton("Tambah Penghuni");
+        UITheme.styleTextField(txtNik);
+        UITheme.styleTextField(txtNama);
+        UITheme.styleTextField(txtHp);
+        UITheme.styleTextField(txtAlamat);
+        JButton btnSimpan = UITheme.createPrimaryButton("Tambah Penghuni");
 
-        form.add(new JLabel("NIK:")); form.add(txtNik);
-        form.add(new JLabel("Nama Lengkap:")); form.add(txtNama);
-        form.add(new JLabel("No HP:")); form.add(txtHp);
-        form.add(new JLabel("Alamat Asal:")); form.add(txtAlamat);
+        form.add(createLabel("NIK:")); form.add(txtNik);
+        form.add(createLabel("Nama Lengkap:")); form.add(txtNama);
+        form.add(createLabel("No HP:")); form.add(txtHp);
+        form.add(createLabel("Alamat Asal:")); form.add(txtAlamat);
         form.add(new JLabel()); form.add(btnSimpan);
 
         btnSimpan.addActionListener(e -> {
@@ -193,8 +244,13 @@ public class MasterDataPanel extends JPanel {
             }.execute();
         });
 
+        JTable table = new JTable(modelPenghuni);
+        UITheme.styleTable(table);
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setBorder(BorderFactory.createLineBorder(UITheme.BORDER_COLOR, 1));
+
         panel.add(form, BorderLayout.NORTH);
-        panel.add(new JScrollPane(new JTable(modelPenghuni)), BorderLayout.CENTER);
+        panel.add(scroll, BorderLayout.CENTER);
         return panel;
     }
 

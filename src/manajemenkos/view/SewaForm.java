@@ -5,6 +5,7 @@ import java.awt.GridLayout;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -24,6 +25,7 @@ import manajemenkos.dao.impl.SewaDAOImpl;
 import manajemenkos.model.Kamar;
 import manajemenkos.model.Penghuni;
 import manajemenkos.model.Sewa;
+import manajemenkos.util.UITheme;
 
 public class SewaForm extends JPanel {
     private final KamarDAO kamarDAO = new KamarDAOImpl();
@@ -38,26 +40,50 @@ public class SewaForm extends JPanel {
     );
 
     public SewaForm() {
-        setLayout(new BorderLayout(8, 8));
+        setLayout(new BorderLayout(12, 12));
+        setBackground(UITheme.BG_LIGHT);
+        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
         initUI();
         muatData();
     }
 
     private void initUI() {
-        JPanel form = new JPanel(new GridLayout(4, 2, 6, 6));
-        JButton btnCheckIn = new JButton("Proses Sewa (Check-In)");
-        JButton btnRefresh = new JButton("Muat Ulang");
+        JPanel form = new JPanel(new GridLayout(4, 2, 10, 10));
+        form.setBackground(UITheme.CARD_BG);
+        form.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(UITheme.BORDER_COLOR, 1),
+            BorderFactory.createEmptyBorder(16, 18, 16, 18)
+        ));
 
-        form.add(new JLabel("Kamar Kosong:")); form.add(cbKamarKosong);
-        form.add(new JLabel("Penghuni:")); form.add(cbPenghuni);
-        form.add(new JLabel("Tanggal Mulai (YYYY-MM-DD):")); form.add(txtTanggalMulai);
+        UITheme.styleComboBox(cbKamarKosong);
+        UITheme.styleComboBox(cbPenghuni);
+        UITheme.styleTextField(txtTanggalMulai);
+
+        JButton btnCheckIn = UITheme.createPrimaryButton("Proses Sewa (Check-In)");
+        JButton btnRefresh = UITheme.createSecondaryButton("Muat Ulang");
+
+        JLabel lblKamar = new JLabel("Kamar Kosong:");
+        lblKamar.setFont(UITheme.FONT_BOLD);
+        JLabel lblPenghuni = new JLabel("Penghuni:");
+        lblPenghuni.setFont(UITheme.FONT_BOLD);
+        JLabel lblTgl = new JLabel("Tanggal Mulai (YYYY-MM-DD):");
+        lblTgl.setFont(UITheme.FONT_BOLD);
+
+        form.add(lblKamar); form.add(cbKamarKosong);
+        form.add(lblPenghuni); form.add(cbPenghuni);
+        form.add(lblTgl); form.add(txtTanggalMulai);
         form.add(btnRefresh); form.add(btnCheckIn);
 
         btnRefresh.addActionListener(e -> muatData());
         btnCheckIn.addActionListener(e -> prosesCheckIn());
 
+        JTable table = new JTable(modelSewa);
+        UITheme.styleTable(table);
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setBorder(BorderFactory.createLineBorder(UITheme.BORDER_COLOR, 1));
+
         add(form, BorderLayout.NORTH);
-        add(new JScrollPane(new JTable(modelSewa)), BorderLayout.CENTER);
+        add(scroll, BorderLayout.CENTER);
     }
 
     private void prosesCheckIn() {
