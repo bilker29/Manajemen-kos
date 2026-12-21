@@ -1,0 +1,4 @@
+# Salin file ini menjadi config/db.properties dan sesuaikan kredensial MySQL lokal Anda.
+db.url=jdbc:mysql://localhost:3306/db_manajemen_kos
+db.username=root
+db.password=
