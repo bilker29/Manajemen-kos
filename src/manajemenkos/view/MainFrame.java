@@ -59,7 +59,10 @@ public class MainFrame extends JFrame {
         tabbedPane.setFont(UITheme.FONT_BOLD);
         tabbedPane.setBackground(UITheme.BG_LIGHT);
         tabbedPane.setBorder(BorderFactory.createEmptyBorder(10, 14, 14, 14));
-        tabbedPane.addTab("Master Data", new MasterDataPanel());
+
+        if ("Admin".equalsIgnoreCase(penggunaAktif.getPeran())) {
+            tabbedPane.addTab("Master Data", new MasterDataPanel());
+        }
         tabbedPane.addTab("Sewa Kamar", new SewaForm());
 
         root.add(topBar, BorderLayout.NORTH);
