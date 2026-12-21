@@ -1,0 +1,20 @@
+# Compiled Java & Build folders
+*.class
+bin/
+build/
+out/
+target/
+dist/*.jar
+
+# IDE metadata
+.vscode/
+.idea/
+*.iml
+nbproject/private/
+
+# Sensitive configuration (never commit real credentials)
+config/db.properties
+
+# OS generated files
+.DS_Store
+Thumbs.db
