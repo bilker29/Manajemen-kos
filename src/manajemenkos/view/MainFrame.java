@@ -61,6 +61,7 @@ public class MainFrame extends JFrame {
         tabbedPane.setBorder(BorderFactory.createEmptyBorder(10, 14, 14, 14));
         tabbedPane.addTab("Master Data", new MasterDataPanel());
         tabbedPane.addTab("Sewa Kamar", new SewaForm());
+        tabbedPane.addTab("Tagihan Bulanan", new TagihanForm());
 
         root.add(topBar, BorderLayout.NORTH);
         root.add(tabbedPane, BorderLayout.CENTER);
