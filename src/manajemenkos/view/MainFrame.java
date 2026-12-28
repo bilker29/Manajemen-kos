@@ -74,6 +74,7 @@ public class MainFrame extends JFrame {
     }
     tabbedPane.addTab("Sewa Kamar", new SewaForm());
     tabbedPane.addTab("Tagihan Bulanan", new TagihanForm());
+    tabbedPane.addTab("Pembayaran", new PembayaranForm());
     tabbedPane.addTab("Pencarian", new PencarianPanel());
     tabbedPane.addTab("Laporan", new LaporanForm());
 
