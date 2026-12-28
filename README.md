@@ -67,7 +67,8 @@ Manajemen Kos/
     │                                # LaporanTunggakan, LaporanPendapatanTipe
     ├── dao/ & dao/impl/             # Interface DAO & implementasi PreparedStatement
     └── view/                        # LoginForm, MainFrame, MasterDataPanel,
-                                     # SewaForm, TagihanForm, PembayaranForm
+                                     # SewaForm, TagihanForm, PembayaranForm,
+                                     # PencarianPanel, LaporanForm
 ```
 
 ---
