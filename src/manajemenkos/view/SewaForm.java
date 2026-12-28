@@ -38,6 +38,8 @@ public class SewaForm extends JPanel {
     private final DefaultTableModel modelSewa = new DefaultTableModel(
         new String[]{"ID Sewa", "Nomor Kamar", "Penghuni", "Tanggal Mulai", "Status"}, 0
     );
+    private final JTable table = new JTable(modelSewa);
+    private List<Sewa> daftarSewaAktif;
 
     public SewaForm() {
         setLayout(new BorderLayout(12, 12));
@@ -60,6 +62,7 @@ public class SewaForm extends JPanel {
         UITheme.styleTextField(txtTanggalMulai);
 
         JButton btnCheckIn = UITheme.createPrimaryButton("Proses Sewa (Check-In)");
+        JButton btnCheckOut = UITheme.createSecondaryButton("Check-Out");
         JButton btnRefresh = UITheme.createSecondaryButton("Muat Ulang");
 
         JLabel lblKamar = new JLabel("Kamar Kosong:");
@@ -76,14 +79,56 @@ public class SewaForm extends JPanel {
 
         btnRefresh.addActionListener(e -> muatData());
         btnCheckIn.addActionListener(e -> prosesCheckIn());
+        btnCheckOut.addActionListener(e -> prosesCheckOut());
 
-        JTable table = new JTable(modelSewa);
         UITheme.styleTable(table);
         JScrollPane scroll = new JScrollPane(table);
         scroll.setBorder(BorderFactory.createLineBorder(UITheme.BORDER_COLOR, 1));
 
+        JPanel bottomPanel = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+        bottomPanel.setBackground(UITheme.BG_LIGHT);
+        bottomPanel.add(btnCheckOut);
+
         add(form, BorderLayout.NORTH);
         add(scroll, BorderLayout.CENTER);
+        add(bottomPanel, BorderLayout.SOUTH);
+    }
+
+    private void prosesCheckOut() {
+        int row = table.getSelectedRow();
+        if (row < 0 || daftarSewaAktif == null || row >= daftarSewaAktif.size()) {
+            JOptionPane.showMessageDialog(this, "Pilih baris sewa aktif pada tabel terlebih dahulu.");
+            return;
+        }
+        Sewa sewa = daftarSewaAktif.get(row);
+        int konfirmasi = JOptionPane.showConfirmDialog(
+            this,
+            "Proses check-out untuk kamar " + sewa.getNomorKamar() + " (" + sewa.getNamaPenghuni() + ")?",
+            "Konfirmasi Check-Out",
+            JOptionPane.YES_NO_OPTION
+        );
+        if (konfirmasi != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                sewaDAO.checkOut(sewa.getIdSewa(), sewa.getIdKamar());
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    get();
+                    muatData();
+                    JOptionPane.showMessageDialog(SewaForm.this, "Check-out berhasil. Status kamar kini KOSONG.");
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(SewaForm.this, "Gagal memproses check-out: " + ex.getMessage());
+                }
+            }
+        }.execute();
     }
 
     private void prosesCheckIn() {
@@ -148,6 +193,7 @@ public class SewaForm extends JPanel {
                     for (Penghuni p : penghuniAktif) {
                         cbPenghuni.addItem(p);
                     }
+                    daftarSewaAktif = sewaAktif;
                     modelSewa.setRowCount(0);
                     for (Sewa s : sewaAktif) {
                         modelSewa.addRow(new Object[]{
