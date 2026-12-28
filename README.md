@@ -73,6 +73,67 @@ Manajemen Kos/
 
 ---
 
+## 💳 Dokumentasi Modul Tagihan Bulanan (P2) & Pembayaran (P3)
+
+Modul ini dikelola pada paket `model` (`Biaya`, `BiayaSewa`, `BiayaTambahan`, `Dendaable`, `Tagihan`, `DetailTagihan`, `Pembayaran`), `dao` / `dao.impl` (`TagihanDAO`, `DetailTagihanDAO`, `PembayaranDAO`), serta `view` (`TagihanForm`, `PembayaranForm`). Seluruh nominal uang menggunakan `BIGINT` (`long` di Java), query memakai `PreparedStatement`, dan operasi database dijalankan di latar belakang dengan `SwingWorker`.
+
+### 🔄 Ringkasan Alur Fitur
+
+1. **Generate Tagihan Bulanan (P2 — `TagihanForm`):**
+   - Memilih `sewa` aktif, periode (`bulan`/`tahun`), dan `tanggal_jatuh_tempo` (default tanggal 10).
+   - `TagihanDAOImpl.findHargaBulananBySewa(...)` mengambil tarif dari `tipe_kamar` untuk membuat objek `BiayaSewa` secara otomatis.
+   - Mencegah duplikasi tagihan pada kombinasi `(id_sewa, bulan, tahun)` yang sama.
+   - Penyimpanan `tagihan` dan seluruh baris `detail_tagihan` dilakukan dalam satu transaksi JDBC atomik (`setAutoCommit(false)` + `RETURN_GENERATED_KEYS`).
+2. **Biaya Tambahan (P2 — `TagihanForm` & `DetailTagihanDAOImpl`):**
+   - Mendukung biaya ekstra berkategori (`Listrik`, `Laundry`, `Air`, `Parkir`, `Lainnya`) baik saat pembuatan tagihan baru maupun ditambahkan ke tagihan yang sudah ada.
+   - Penambahan atau penghapusan rincian otomatis menghitung ulang `tagihan.total_tagihan` dalam satu transaksi.
+   - Proteksi integritas: komponen pokok `SEWA` tidak dapat dihapus, tagihan berstatus `LUNAS` tidak dapat ditambah biaya, dan tagihan yang sudah memiliki `pembayaran` tidak dapat dihapus.
+3. **Cicilan & Pelunasan (P3 — `PembayaranForm` & `PembayaranDAOImpl`):**
+   - Dropdown hanya menampilkan tagihan berstatus `BELUM_LUNAS` atau `CICIL` (memakai ulang `TagihanDAO.findBelumLunas()`).
+   - Ringkasan otomatis menampilkan **Total Tagihan**, **Sudah Dibayar**, **Sisa Pokok**, **Jatuh Tempo**, **Denda Terbayar**, dan **Estimasi Denda Baru**.
+   - Transaksi atomik `simpanPembayaranDanUpdateStatus(...)` menjalankan `INSERT INTO pembayaran` dan `UPDATE tagihan SET status = ?` (`CICIL` jika masih ada sisa pokok, `LUNAS` jika `totalSudahDibayar + jumlahBayar == totalTagihan`), serta otomatis rollback bila salah satu gagal.
+4. **Denda Keterlambatan & Anti-Dobel Denda (P3):**
+   - Dihitung otomatis via kontrak `Dendaable` (`TARIF_DENDA_PER_HARI = Rp 10.000/hari`). Pembayaran sebelum atau tepat pada tanggal jatuh tempo menghasilkan denda `Rp 0`.
+   - Untuk mencegah denda tertagih ganda pada cicilan, sistem menghitung: `dendaTransaksi = Math.max(0, tagihan.hitungDenda(tanggalBayar) - totalDendaSudahDibayar)`.
+5. **Validasi Nominal & Anti-Overpayment (P3):**
+   - Input tanggal bayar divalidasi ketat dengan format `uuuu-MM-dd` (`ResolverStyle.STRICT`).
+   - Nominal `<= 0` atau bukan angka bulat positif langsung ditolak.
+   - Sebelum menyimpan, aplikasi membaca ulang `status`, `totalSudahDibayar`, dan `totalDendaDibayar` langsung dari database di dalam `doInBackground()`, lalu menolak nominal yang melebihi `sisaPokok`.
+
+### 🧩 Ringkasan Penerapan 5 Konsep OOP
+
+| Konsep OOP | Penerapan pada Kelas / Interface | Penjelasan Singkat |
+| :--- | :--- | :--- |
+| **Enkapsulasi** | `Biaya`, `BiayaSewa`, `BiayaTambahan`, `Tagihan`, `DetailTagihan`, `Pembayaran` | Seluruh field bersifat `private` dengan getter/setter tervalidasi (misalnya menolak `nominal <= 0`, `jumlahBulan <= 0`, `denda < 0`, `deskripsi` kosong, dan `tanggalBayar == null`). |
+| **Abstraksi** | `abstract class Biaya` | Mendefinisikan kerangka umum komponen biaya tagihan dengan method abstrak `hitungNominal()` dan `getJenisBiaya()` tanpa mengikat detail perhitungannya. |
+| **Pewarisan (Inheritance)** | `BiayaSewa extends Biaya`, `BiayaTambahan extends Biaya` | Mewarisi validasi `deskripsi`, `nominalDasar`, dan `getRingkasan()` dari `Biaya`, lalu menambahkan atribut spesifik (`jumlahBulan` pada `BiayaSewa`, `kategori` & `jumlah` pada `BiayaTambahan`). |
+| **Polimorfisme** | `List<Biaya>` di `Tagihan` & `DetailTagihan.fromBiaya(...)` | `Tagihan.hitungTotalDariBiaya()` mengiterasi `List<Biaya>` dan memanggil `biaya.hitungNominal()` secara polimorfik, sedangkan `DetailTagihan.fromBiaya(...)` memetakan subclass `Biaya` ke baris tabel `detail_tagihan` (`'SEWA'` / `'TAMBAHAN'`). |
+| **Interface & Kontrak** | `interface Dendaable` (`Tagihan implements Dendaable`) | Menetapkan kontrak perhitungan keterlambatan (`hitungHariTerlambat`, `isTerlambat`, `hitungDenda`) dan konstanta `TARIF_DENDA_PER_HARI = 10_000L` yang dipakai ulang di `PembayaranForm`. |
+
+### 🧪 Langkah Singkat Pengujian P2 & P3 (`database/data_uji.sql`)
+
+Data uji bawaan menyediakan 4 tagihan contoh:
+- **Tagihan `#1`** — Budi Santoso (`A01`, `12/2026`, jatuh tempo `2026-12-10`, total `Rp 910.000`, `BELUM_LUNAS`)
+- **Tagihan `#2`** — Andi Wijaya (`A03`, `12/2026`, jatuh tempo `2026-12-10`, total `Rp 775.000`, `CICIL`)
+- **Tagihan `#3`** — Rina Kusuma (`B03`, `12/2026`, jatuh tempo `2026-12-15`, total `Rp 1.900.000`, `LUNAS`)
+- **Tagihan `#4`** — Budi Santoso (`A01`, `01/2027`, jatuh tempo `2027-01-10`, total `Rp 750.000`, `BELUM_LUNAS`)
+
+1. **Uji P2 (`Tagihan Bulanan`):**
+   - Pilih Tagihan `#1` pada tabel atas untuk memverifikasi 3 rincian biaya tampil di tabel bawah (`SEWA` Rp 750.000, `Listrik` Rp 125.000, `Laundry` Rp 35.000).
+   - Coba buat tagihan duplikat untuk `A01` periode `12/2026` → sistem menolak.
+   - Tambah biaya tambahan (mis. `Air`, `20000`) ke Tagihan `#4` → `total_tagihan` otomatis bertambah menjadi `Rp 770.000`.
+   - Coba tambah biaya ke Tagihan `#3` (`LUNAS`) atau hapus rincian `SEWA` → sistem menolak.
+2. **Uji P3 (`Pembayaran`):**
+   - Pastikan Tagihan `#3` (`LUNAS`) tidak muncul di dropdown **Tagihan Belum Lunas**.
+   - Pilih Tagihan `#4` (jatuh tempo `2027-01-10`), isi **Tanggal Bayar** `2027-01-10` → **Estimasi Denda Baru** harus `Rp 0 (tepat waktu)`.
+   - Pilih Tagihan `#1` (Rp 910.000, jatuh tempo `2026-12-10`), isi nominal `0` atau `-10000` → ditolak.
+   - Cicil Tagihan `#1` pada `2026-12-13` (3 hari terlambat → denda `Rp 30.000`) sebesar `400000` → tersimpan dengan `denda = 30000`, status berubah ke `CICIL`, sisa pokok `Rp 510.000`.
+   - Cicil lagi Tagihan `#1` pada tanggal yang sama (`2026-12-13`) sebesar `200000` → **Denda Terbayar** tampil `Rp 30.000`, **Estimasi Denda Baru** `Rp 0` (anti-dobel denda), sisa pokok `Rp 310.000`.
+   - Coba bayar `310001` → ditolak (anti-overpayment).
+   - Bayar tepat `310000` → status Tagihan `#1` berubah menjadi `LUNAS` dan otomatis hilang dari dropdown belum lunas.
+
+---
+
 ## 🛠️ Lingkungan Pengembangan
 
 | Komponen | Keterangan / Versi |
