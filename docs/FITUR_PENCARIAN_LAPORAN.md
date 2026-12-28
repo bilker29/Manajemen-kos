@@ -5,3 +5,5 @@
   - **Tunggakan per Bulan:** Menampilkan tagihan `BELUM_LUNAS` dan `CICIL` per periode bulan/tahun beserta total tunggakan.
   - **Pendapatan per Tipe Kamar:** Rekap jumlah tagihan `LUNAS` dan total pendapatan per tipe kamar menggunakan `LEFT JOIN`.
   - Mendukung **Pratinjau** (`JDialog`) dan **Cetak** bawaan Swing (`JTable.print`).
+
+- Status: Fitur F5 dan F6 sudah terintegrasi ke MainFrame.
