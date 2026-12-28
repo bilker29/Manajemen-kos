@@ -379,3 +379,5 @@ public class LaporanForm extends JPanel {
     }
   }
 }
+
+// Update: Format pratinjau dan cetak laporan tunggakan/pendapatan (F6)
