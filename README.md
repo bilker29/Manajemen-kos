@@ -138,8 +138,8 @@ Data uji bawaan menyediakan 4 tagihan contoh:
 
 | Komponen | Keterangan / Versi |
 | :--- | :--- |
-| **JDK** | `[Akan diisi]` |
-| **IDE** | `Antigravity IDE 2.10.0` |
+| **JDK** | `JDK 25.0.5` |
+| **IDE** | `Antigravity IDE 2.43.1` |
 | **Environment** | `Laragon 2026 v8.6.1` |
 | **Basis Data** | `MySQL 8.4.3` |
 | **Driver JDBC** | `MySQL Connector/J 8.4.0` (`lib/mysql-connector-j-8.4.0.jar`) |
@@ -166,7 +166,7 @@ db.password=
 > ⚠️ **Penting:** File `config/db.properties` otomatis diabaikan oleh `.gitignore` agar kredensial asli tidak ikut terunggah ke GitHub.
 
 ### 3. Build & Run
-1. Buka folder proyek di **Antigravity IDE 2.10.0**.
+1. Buka folder proyek di **Antigravity IDE 2.43.1**.
 2. Pastikan `lib/mysql-connector-j-8.4.0.jar` sudah terdaftar pada **Referenced Libraries**.
 3. Jalankan `src/manajemenkos/Main.java`.
 
